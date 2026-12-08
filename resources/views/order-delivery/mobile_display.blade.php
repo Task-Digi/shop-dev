@@ -473,14 +473,7 @@
                     }
 
                     const serverUpdatedAt = data.updated_at || 0;
-                    const shouldRender = (
-                        data.scan_id !== _lastScanId ||
-                        data.units !== _lastUnits ||
-                        serverUpdatedAt !== _lastUpdatedAt ||
-                        data.scanned !== _lastScanned ||
-                        data.remaining !== _lastRemaining ||
-                        data.status !== _lastStatus
-                    );
+                    const shouldRender = (data.scan_id !== _lastScanId);
                     if (shouldRender) {
                         _lastScanId = data.scan_id;
                         _lastUnits = data.units;

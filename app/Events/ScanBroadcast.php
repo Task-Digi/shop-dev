@@ -60,6 +60,6 @@ class ScanBroadcast implements ShouldBroadcastNow
      */
     public function broadcastAs()
     {
-        return 'scan-event';
+        return 'scan.event';
     }
 }
