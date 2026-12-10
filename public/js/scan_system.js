@@ -264,8 +264,8 @@
                 } else {
                     if (!document.getElementById('scan-' + fresh.scan_id)) {
                         addNewScanToUI(fresh);
-                        updateUIRow(fresh);
                     }
+                    updateUIRow(fresh);
                 }
                 setSyncStatus('active');
             })
