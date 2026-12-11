@@ -6,6 +6,7 @@ use App\Models\Service;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -66,6 +67,30 @@ class UserAccessController extends Controller
         }
 
         return back()->with('success', 'User access updated successfully.');
+    }
+
+    public function destroy(Request $request, User $user)
+    {
+        if ($request->user()?->is($user)) {
+            return back()->withErrors(['user' => 'You cannot delete your own account.']);
+        }
+
+        if ($user->is_admin && User::where('is_admin', true)->where('is_active', true)->count() <= 1) {
+            return back()->withErrors(['user' => 'You cannot delete the last active administrator.']);
+        }
+
+        if (Schema::hasTable('service_user')) {
+            $user->services()->detach();
+        }
+
+        if (Schema::hasTable('role_user')) {
+            $user->roles()->detach();
+        }
+
+        $name = $user->name;
+        $user->delete();
+
+        return back()->with('success', "User {$name} deleted successfully.");
     }
 
     private function syncOrdersAccess(User $user, bool $enabled): void

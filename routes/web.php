@@ -142,6 +142,7 @@ Route::prefix('admin/users')->middleware(['auth', 'admin'])->name('admin.users.'
     Route::get('/', [UserAccessController::class, 'index'])->name('index');
     Route::post('/', [UserAccessController::class, 'store'])->name('store');
     Route::put('/{user}', [UserAccessController::class, 'update'])->name('update');
+    Route::delete('/{user}', [UserAccessController::class, 'destroy'])->name('destroy');
 });
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');

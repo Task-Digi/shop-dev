@@ -65,6 +65,7 @@ class SmsSolutionTest extends TestCase
             ->get(route('sms.index'))
             ->assertOk()
             ->assertSee('SMS Solution')
+            ->assertDontSee('Bigin Contact ID')
             ->assertDontSee('server-only-test-key')
             ->assertDontSee('bigin-secret-key')
             ->assertDontSee('bigin-refresh-token');
@@ -411,6 +412,64 @@ class SmsSolutionTest extends TestCase
             ->get(route('sms.index'))
             ->assertOk()
             ->assertSee('SMS Solution');
+    }
+
+    public function test_admin_can_delete_staff_user_but_cannot_delete_own_account(): void
+    {
+        Schema::create('services', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('slug')->unique();
+            $table->timestamps();
+        });
+
+        Schema::create('service_user', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('service_id');
+            $table->foreignId('user_id');
+            $table->timestamps();
+        });
+
+        $orders = Service::create(['name' => 'Orders', 'slug' => 'orders']);
+
+        $admin = User::create([
+            'name' => 'Shop Admin',
+            'email' => 'admin@example.com',
+            'password' => bcrypt('unused-password'),
+            'is_admin' => true,
+            'is_active' => true,
+        ]);
+
+        $staff = User::create([
+            'name' => 'Store Staff',
+            'email' => 'staff@example.com',
+            'password' => bcrypt('unused-password'),
+            'is_admin' => false,
+            'is_active' => true,
+        ]);
+        $staff->services()->attach($orders);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.index'))
+            ->assertOk()
+            ->assertSee('data-confirm="Delete Store Staff (staff@example.com)?', false)
+            ->assertDontSee('data-confirm="Delete Shop Admin (admin@example.com)?', false)
+            ->assertSee('Current account');
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $admin))
+            ->assertRedirect()
+            ->assertSessionHasErrors('user');
+
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.users.destroy', $staff))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('users', ['id' => $staff->id]);
+        $this->assertDatabaseMissing('service_user', ['user_id' => $staff->id]);
     }
 
     private function configureBigin(): void
