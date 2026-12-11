@@ -15,6 +15,13 @@
                         <div class="alert alert-success">{{ session('success') }}</div>
                     @endif
 
+                    @php($crmNote = session('crm_note'))
+                    @if(is_array($crmNote) && ($crmNote['status'] ?? null) !== 'saved' && ! empty($crmNote['message']))
+                        <div class="alert alert-warning mb-3">
+                            {{ $crmNote['message'] }}
+                        </div>
+                    @endif
+
                     @if($errors->any())
                         <div class="alert alert-danger">{{ $errors->first() }}</div>
                     @endif
@@ -27,7 +34,7 @@
                             <input
                                 id="destination"
                                 name="destination"
-                                value="{{ old('destination') }}"
+                                value="{{ old('destination', $prefillDestination ?? '') }}"
                                 class="form-control"
                                 inputmode="tel"
                                 autocomplete="tel"
@@ -35,6 +42,20 @@
                                 required
                             >
                             <small class="form-text text-muted">Include the country code.</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bigin_contact_id">Bigin Contact ID <span class="text-muted font-weight-normal">(optional)</span></label>
+                            <input
+                                id="bigin_contact_id"
+                                name="bigin_contact_id"
+                                value="{{ old('bigin_contact_id', $prefillContactId ?? '') }}"
+                                class="form-control"
+                                placeholder="Auto-matched by mobile number if left blank"
+                            >
+                            <small class="form-text text-muted">
+                                Prefilled automatically when opened with <code>CustomerID</code>. Leave blank to look up the contact in Bigin CRM by mobile number.
+                            </small>
                         </div>
 
                         <div class="form-group">
@@ -46,7 +67,7 @@
                                 rows="6"
                                 maxlength="1000"
                                 required
-                            >{{ old('message') }}</textarea>
+                            >{{ old('message', $prefillMessage ?? '') }}</textarea>
                         </div>
 
                         <button type="submit" class="btn btn-primary">Send SMS</button>

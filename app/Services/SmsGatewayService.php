@@ -47,4 +47,28 @@ class SmsGatewayService
 
         return $result;
     }
+
+    /** @param array<string, mixed> $result */
+    public function isDeliveryConfirmed(array $result): bool
+    {
+        if ($result === []) {
+            return false;
+        }
+
+        if (array_key_exists('error', $result) && ! in_array($result['error'], [null, false, '', 0, '0'], true)) {
+            return false;
+        }
+
+        if (array_key_exists('error_code', $result) && ! in_array($result['error_code'], [null, false, '', 0, '0'], true)) {
+            return false;
+        }
+
+        $status = strtolower(trim((string) ($result['status'] ?? '')));
+
+        if (in_array($status, ['error', 'failed', 'rejected'], true)) {
+            return false;
+        }
+
+        return true;
+    }
 }

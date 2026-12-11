@@ -105,7 +105,7 @@
 
     .shop-nav-mobile-account {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
         gap: 8px;
         margin-top: 10px;
         padding-top: 10px;
@@ -144,12 +144,12 @@
             </a>
         @endforeach
 
-        @auth
-            <a href="{{ route('sms.index') }}" class="shop-nav-link sms-link {{ request()->routeIs('sms.*') ? 'is-active' : '' }}">
-                SMS Solution
-            </a>
+        <a href="{{ route('sms.index') }}" class="shop-nav-link sms-link {{ request()->routeIs('sms.*') ? 'is-active' : '' }}">
+            SMS Solution
+        </a>
 
-            <div class="shop-nav-account">
+        <div class="shop-nav-account">
+            @auth
                 @if(auth()->user()?->is_admin)
                     <a href="{{ route('admin.users.index') }}" class="shop-nav-link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">Users</a>
                 @endif
@@ -157,8 +157,10 @@
                     @csrf
                     <button type="submit" class="shop-nav-link logout-link">Logout</button>
                 </form>
-            </div>
-        @endauth
+            @else
+                <a href="{{ route('login') }}" class="shop-nav-link">Login</a>
+            @endauth
+        </div>
     </div>
 </nav>
 
@@ -170,15 +172,13 @@
             </a>
         @endforeach
 
-        @auth
-            <a href="{{ route('sms.index') }}" class="shop-nav-link sms-link {{ request()->routeIs('sms.*') ? 'is-active' : '' }}">
-                SMS Solution
-            </a>
-        @endauth
+        <a href="{{ route('sms.index') }}" class="shop-nav-link sms-link {{ request()->routeIs('sms.*') ? 'is-active' : '' }}">
+            SMS Solution
+        </a>
     </div>
 
-    @auth
-        <div class="shop-nav-mobile-account">
+    <div class="shop-nav-mobile-account">
+        @auth
             @if(auth()->user()?->is_admin)
                 <a href="{{ route('admin.users.index') }}" class="shop-nav-link {{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">Users</a>
             @endif
@@ -186,6 +186,8 @@
                 @csrf
                 <button type="submit" class="shop-nav-link logout-link">Logout</button>
             </form>
-        </div>
-    @endauth
+        @else
+            <a href="{{ route('login') }}" class="shop-nav-link">Login</a>
+        @endauth
+    </div>
 </nav>
