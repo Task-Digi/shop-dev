@@ -452,8 +452,9 @@ class SmsSolutionTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.users.index'))
             ->assertOk()
-            ->assertSee('data-confirm="Delete Store Staff (staff@example.com)?', false)
-            ->assertDontSee('data-confirm="Delete Shop Admin (admin@example.com)?', false)
+            ->assertSee('id="deleteUserModal"', false)
+            ->assertSee('data-delete-user-email="staff@example.com"', false)
+            ->assertDontSee('data-delete-user-email="admin@example.com"', false)
             ->assertSee('Current account');
 
         $this->actingAs($admin)

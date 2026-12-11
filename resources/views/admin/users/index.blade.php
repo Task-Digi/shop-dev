@@ -361,6 +361,154 @@
         margin: 22px 0 10px;
     }
 
+    .users-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1060;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(3px);
+    }
+
+    .users-modal-backdrop.is-open {
+        display: flex;
+    }
+
+    .users-modal-dialog {
+        width: 100%;
+        max-width: 420px;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+        overflow: hidden;
+        animation: usersModalIn .16s ease-out;
+    }
+
+    @keyframes usersModalIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .users-modal-body {
+        padding: 24px 24px 18px;
+        text-align: center;
+    }
+
+    .users-modal-icon {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 14px;
+        border-radius: 999px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #dc2626;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .users-modal-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 8px;
+    }
+
+    .users-modal-text {
+        font-size: 14px;
+        color: #475569;
+        line-height: 1.5;
+        margin: 0 0 14px;
+    }
+
+    .users-modal-target {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+    }
+
+    .users-modal-target-name {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        word-break: break-word;
+    }
+
+    .users-modal-target-email {
+        font-size: 13px;
+        color: #64748b;
+        word-break: break-all;
+    }
+
+    .users-modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 14px 20px;
+        border-top: 1px solid #f1f5f9;
+        background: #f8fafc;
+    }
+
+    .users-btn-cancel {
+        background: #fff;
+        border-color: #cbd5e1;
+        color: #334155;
+    }
+
+    .users-btn-cancel:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+    }
+
+    .users-btn-danger-solid {
+        background: #dc2626;
+        border-color: #dc2626;
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(220, 38, 38, 0.22);
+    }
+
+    .users-btn-danger-solid:hover {
+        background: #b91c1c;
+        border-color: #b91c1c;
+    }
+
+    .users-btn-danger-solid:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+    }
+
+    @media (max-width: 575.98px) {
+        .users-modal-body {
+            padding: 20px 18px 16px;
+        }
+
+        .users-modal-footer {
+            flex-direction: column-reverse;
+            padding: 14px 16px;
+        }
+
+        .users-modal-footer .users-btn {
+            width: 100%;
+            min-height: 44px;
+            font-size: 14px;
+        }
+    }
+
     @media (max-width: 991.98px) {
         .users-create-grid,
         .users-edit-grid {
@@ -576,15 +724,20 @@
 
                     @if($canDelete)
                         <form
+                            id="delete-user-{{ $user->id }}"
                             method="POST"
                             action="{{ route('admin.users.destroy', $user) }}"
                             class="m-0"
-                            data-confirm="Delete {{ $user->name }} ({{ $user->email }})? They will immediately lose access to SHOP."
-                            onsubmit="return confirm(this.dataset.confirm);"
                         >
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="users-btn users-btn-danger">
+                            <button
+                                type="button"
+                                class="users-btn users-btn-danger js-open-delete-modal"
+                                data-delete-form="delete-user-{{ $user->id }}"
+                                data-delete-user-name="{{ $user->name }}"
+                                data-delete-user-email="{{ $user->email }}"
+                            >
                                 <i class="fa fa-trash" aria-hidden="true"></i>
                                 <span>Delete</span>
                             </button>
@@ -599,4 +752,103 @@
         @endforeach
     </div>
 </div>
+
+<div id="deleteUserModal" class="users-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" aria-hidden="true">
+    <div class="users-modal-dialog">
+        <div class="users-modal-body">
+            <div class="users-modal-icon" aria-hidden="true">
+                <i class="fa fa-trash"></i>
+            </div>
+            <h2 id="deleteModalTitle" class="users-modal-title">Delete user?</h2>
+            <p class="users-modal-text">
+                They will immediately lose access to SHOP. This action cannot be undone.
+            </p>
+            <div class="users-modal-target">
+                <div id="deleteModalUserName" class="users-modal-target-name"></div>
+                <div id="deleteModalUserEmail" class="users-modal-target-email"></div>
+            </div>
+        </div>
+        <div class="users-modal-footer">
+            <button type="button" id="deleteModalCancelBtn" class="users-btn users-btn-cancel">Cancel</button>
+            <button type="button" id="deleteModalConfirmBtn" class="users-btn users-btn-danger-solid">
+                <i class="fa fa-trash" aria-hidden="true"></i>
+                <span>Yes, Delete</span>
+            </button>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        var modal = document.getElementById('deleteUserModal');
+        var nameEl = document.getElementById('deleteModalUserName');
+        var emailEl = document.getElementById('deleteModalUserEmail');
+        var cancelBtn = document.getElementById('deleteModalCancelBtn');
+        var confirmBtn = document.getElementById('deleteModalConfirmBtn');
+        var activeFormId = null;
+
+        if (!modal || !nameEl || !emailEl || !cancelBtn || !confirmBtn) {
+            return;
+        }
+
+        function openModal(formId, userName, userEmail) {
+            activeFormId = formId;
+            nameEl.textContent = userName || '';
+            emailEl.textContent = userEmail || '';
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = '<i class="fa fa-trash" aria-hidden="true"></i><span>Yes, Delete</span>';
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            cancelBtn.focus();
+        }
+
+        function closeModal() {
+            activeFormId = null;
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.js-open-delete-modal').forEach(function (button) {
+            button.addEventListener('click', function () {
+                openModal(
+                    button.getAttribute('data-delete-form'),
+                    button.getAttribute('data-delete-user-name'),
+                    button.getAttribute('data-delete-user-email')
+                );
+            });
+        });
+
+        cancelBtn.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeModal();
+            }
+        });
+
+        confirmBtn.addEventListener('click', function () {
+            if (!activeFormId) {
+                return;
+            }
+            var form = document.getElementById(activeFormId);
+            if (!form) {
+                closeModal();
+                return;
+            }
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = '<i class="fa fa-spinner fa-spin" aria-hidden="true"></i><span>Deleting...</span>';
+            form.submit();
+        });
+    })();
+</script>
+@endpush
