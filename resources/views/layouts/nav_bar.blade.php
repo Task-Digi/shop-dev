@@ -123,6 +123,7 @@
 @php
     $navItems = [
         ['label' => 'Data Entry', 'url' => url('/93WwgVzcc9shQaxnd34c'), 'active' => request()->is('93WwgVzcc9shQaxnd34c')],
+        ['label' => 'Order Import', 'url' => route('order-import.index'), 'active' => request()->routeIs('order-import.*')],
         ['label' => 'Sold Registry', 'url' => route('saleitems.view'), 'active' => request()->routeIs('saleitems.view')],
         ['label' => 'Daily Sales', 'url' => route('report'), 'active' => request()->routeIs('report')],
         ['label' => 'Customers', 'url' => url('/report/all'), 'active' => request()->is('report/all')],

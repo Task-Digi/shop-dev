@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MasterDataController;
 use App\Http\Controllers\OrderDeliveryController;
+use App\Http\Controllers\OrderImportController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleItemController;
@@ -34,6 +35,17 @@ Route::get('/login/secureivs/callback', [AuthLoginController::class, 'handleSecu
 Route::middleware('auth')->prefix('sms')->name('sms.')->group(function () {
     Route::get('/', [SmsController::class, 'index'])->name('index');
     Route::post('/', [SmsController::class, 'send'])->middleware('throttle:10,1')->name('send');
+});
+
+// Order Import Routes
+Route::middleware('auth')->prefix('order-import')->name('order-import.')->group(function () {
+    Route::get('/', [OrderImportController::class, 'index'])->name('index');
+    Route::post('/upload', [OrderImportController::class, 'upload'])->name('upload');
+    Route::post('/customers', [OrderImportController::class, 'customers'])->name('customers');
+    Route::post('/ready', [OrderImportController::class, 'importReady'])->name('ready');
+    Route::put('/orders/{order}', [OrderImportController::class, 'update'])->name('update');
+    Route::get('/files/{file}/pdf', [OrderImportController::class, 'pdf'])->name('pdf');
+    Route::get('/files/{file}/csv', [OrderImportController::class, 'csv'])->name('csv');
 });
 
 // Payroll / Timesheet Routes
