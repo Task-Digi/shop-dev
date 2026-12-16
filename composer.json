@@ -9,10 +9,13 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
+        "anthropic-ai/sdk": "^1.21",
+        "guzzlehttp/guzzle": "^7",
         "laravel/framework": "^11.0",
         "laravel/tinker": "^2.9",
         "phpoffice/phpspreadsheet": "^2.1",
-        "pusher/pusher-php-server": "^7.2"
+        "pusher/pusher-php-server": "^7.2",
+        "webklex/php-imap": "^6.2"
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.7",
