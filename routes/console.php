@@ -8,9 +8,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote')->hourly();
 
-// The order scans arrive by email in the morning. Files already read are skipped.
+// The order scans can arrive by email at any time. Files already read are skipped.
 Schedule::command('orders:import')
     ->everyThirtyMinutes()
-    ->timezone('Europe/Oslo')
-    ->between('6:00', '12:00')
     ->withoutOverlapping(60);

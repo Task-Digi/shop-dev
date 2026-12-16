@@ -4,7 +4,7 @@
 <div class="container-fluid" style="max-width: 1200px;">
     <h2 class="mb-1">Order Import</h2>
     <p class="text-muted">
-        Order scans are collected from the mailbox every morning.
+        Order scans are collected from the mailbox every 30 minutes, all day.
         {{ $autoSave ? 'Orders that pass every check are saved automatically.' : 'Trial mode: nothing is saved until you click Save.' }}
     </p>
 
