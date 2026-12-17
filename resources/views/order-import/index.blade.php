@@ -26,17 +26,17 @@
         <div class="table-responsive">
             <table class="table table-sm table-bordered bg-white">
                 <thead>
-                    <tr><th>Date</th><th>Shop</th><th>Type</th><th>Payment</th><th>Customer</th><th>Order</th><th>Product ID</th><th>Qty</th><th>Scan</th></tr>
+                    <tr><th>Date</th><th>Order ID</th><th>Customer ID</th><th>Shop</th><th>Type</th><th>Payment</th><th>Product ID</th><th>Qty</th><th>Scan</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($ready as $order)
                         <tr>
                             <td class="text-nowrap">{{ $order->order_date->toDateString() }}</td>
+                            <td>{{ $order->order_id }}</td>
+                            <td title="{{ $order->customer_name }}">{{ $order->customer_id }}</td>
                             <td>{{ $order->location }}</td>
                             <td>{{ $order->type }}</td>
                             <td>{{ $order->payment }}</td>
-                            <td>{{ $order->customer_id }} {{ $order->customer_name }}</td>
-                            <td>{{ $order->order_id }}</td>
                             <td class="text-nowrap">
                                 @foreach ($order->lines as $line)
                                     <div>{{ $line['code'] }}</div>
