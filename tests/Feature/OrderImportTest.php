@@ -297,6 +297,13 @@ class OrderImportTest extends TestCase
         $this->artisan('orders:import')->expectsOutputToContain('already handled')->assertSuccessful();
     }
 
+    public function test_encoded_attachment_names_are_decoded(): void
+    {
+        $this->assertSame('Scan Fargerike MAJORSTUEN.pdf', OrderMailbox::decodeName('=?UTF-8?b?U2NhbiBGYXJnZXJpa2UgTUFKT1JTVFVFTi5wZGY=?='));
+        $this->assertSame('Scan Fargerike MAJORSTUEN.pdf', OrderMailbox::decodeName("=?UTF-8?B?U2NhbiBGYXJnZXJpa2Ug?=\r\n =?UTF-8?Q?MAJORSTUEN.pdf?="));
+        $this->assertSame('Håndverker Fargerike.pdf', OrderMailbox::decodeName('Håndverker Fargerike.pdf'));
+    }
+
     public function test_customer_file(): void
     {
         Customer::create(['customer_id' => '1', 'customer_name' => 'Kept Name']);

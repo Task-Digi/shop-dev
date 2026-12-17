@@ -51,7 +51,7 @@ class OrderMailbox
                 $message->parseBody();
 
                 foreach ($message->getAttachments() as $attachment) {
-                    $filename = (string) $attachment->getName();
+                    $filename = self::decodeName((string) $attachment->getName());
                     $content = (string) $attachment->getContent();
                     if (preg_match($config['filename_pattern'], $filename) && str_starts_with($content, '%PDF')) {
                         yield ['filename' => $filename, 'content' => $content];
@@ -61,5 +61,15 @@ class OrderMailbox
         } finally {
             $client->disconnect();
         }
+    }
+
+    /** Some mail programs send the file name encoded, such as "=?UTF-8?b?U2Nhbg==?=". */
+    public static function decodeName(string $name): string
+    {
+        if (! str_contains($name, '=?')) {
+            return $name;
+        }
+
+        return iconv_mime_decode($name, ICONV_MIME_DECODE_CONTINUE_ON_ERROR, 'UTF-8') ?: $name;
     }
 }
