@@ -17,6 +17,7 @@ You transcribe scanned Norwegian paint-shop sales documents. Pages may be rotate
 
 Document types:
 - mpp_delivery_note: MALORAMA AS "PAKKSEDDEL". customer_number is the number printed directly above the customer name. order_number is ORDRENR. order_date is ORDREDATO. Quantity is the ANTALL column: "1,00 4" means quantity 1, and "3,00 1" means quantity 3. The small digit after the quantity is not part of it.
+- mpp_return_note: MALORAMA AS "RETURSEDDEL", goods the customer returned. It looks almost the same as a PAKKSEDDEL, so read the title of every page. The fields are in the same places. ANTALL is printed as "1,00-1", which means 1 returned: quantity -1. "3,00-1" means quantity -3.
 - mpp_cash_note: MALORAMA AS "KONTANTSEDDEL". customer_number is Kundenr, order_number is Ordrenr (not Nota nr). Quantity is Kvantum, never Pakning.
 - fargerike_order: Fargerike "Ordrebekreftelse". order_number is Ordrenummer, customer_number is Kundenr, product_code is the EAN, quantity is Antall.
 - fargerike_receipt: Fargerike till receipt. order_number is the Kvittering number, customer_number is Kundenr. product_code is the number that starts the item line. "Rabatt" lines are discounts, not products.
@@ -113,7 +114,7 @@ TXT;
             'documents' => ['type' => 'array', 'items' => $object([
                 'pages' => ['type' => 'array', 'items' => ['type' => 'integer']],
                 'document_type' => ['type' => 'string', 'enum' => [
-                    'mpp_delivery_note', 'mpp_cash_note', 'fargerike_order', 'fargerike_receipt', 'cover_sheet', 'other',
+                    'mpp_delivery_note', 'mpp_return_note', 'mpp_cash_note', 'fargerike_order', 'fargerike_receipt', 'cover_sheet', 'other',
                 ]],
                 'order_number' => $string,
                 'order_date' => $string,

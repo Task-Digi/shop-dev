@@ -32,8 +32,10 @@ return [
     ],
 
     // How each document is recorded.
+    // 'return' => true: every quantity is saved as minus.
     'document_types' => [
         'mpp_delivery_note' => ['type' => 'MalProff MPP', 'payment' => 'Invoice'],   // PAKKSEDDEL
+        'mpp_return_note' => ['type' => 'MalProff MPP', 'payment' => 'Invoice', 'return' => true], // RETURSEDDEL
         'mpp_cash_note' => ['type' => 'MalProff MPP', 'payment' => 'Cash/Card'],     // KONTANTSEDDEL
         'fargerike_order' => ['type' => 'FARGERIKE', 'payment' => 'Cash/Card'],      // Ordrebekreftelse
         'fargerike_receipt' => ['type' => 'FARGERIKE', 'payment' => 'Cash/Card'],    // Kvittering

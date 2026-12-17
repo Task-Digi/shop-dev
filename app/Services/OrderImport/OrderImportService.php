@@ -128,6 +128,7 @@ class OrderImportService
     private function toOrder(array $document, ?string $fileLocation): array
     {
         $mapping = config("order_import.document_types.{$document['document_type']}");
+        $isReturn = $mapping['return'] ?? false;
         $issues = [];
 
         foreach ($document['uncertain'] ?? [] as $uncertain) {
@@ -137,12 +138,19 @@ class OrderImportService
             $issues[] = $this->warn("Handwritten on the order: {$document['handwritten_note']}");
         }
 
+        // The AI can miscount identical lines below each other (6 read as 5) without noticing.
+        foreach (array_count_values(array_filter(array_column($document['lines'], 'product_code'))) as $code => $times) {
+            if ($times >= 3) {
+                $issues[] = $this->warn("Product {$code} was read on {$times} separate lines. Count them on the scan.");
+            }
+        }
+
         $sum = 0.0;
         $allAmounts = true;
         foreach ($document['lines'] as $line) {
             $name = trim("{$line['product_code']} {$line['product_name']}");
             if ($line['quantity'] === null) {
-                $issues[] = $this->warn("No quantity is printed for {$name}. 1 is filled in; check it.");
+                $issues[] = $this->warn("No quantity is printed for {$name}. ".($isReturn ? '-1' : '1').' is filled in; check it.');
             }
             if ($line['line_amount'] === null) {
                 $allAmounts = false;
@@ -182,7 +190,8 @@ class OrderImportService
             'lines' => $this->mergeLines(array_map(fn (array $line): array => [
                 'code' => $this->clean($line['product_code']),
                 'name' => ltrim((string) $line['product_name'], ' *'),
-                'quantity' => $line['quantity'] ?? 1,
+                // The minus on a return note is easy to misread, so it never depends on the reading.
+                'quantity' => $isReturn ? -abs($line['quantity'] ?? 1) : ($line['quantity'] ?? 1),
             ], $document['lines'])),
             'reading_issues' => $issues,
             'status' => 'review',
@@ -285,14 +294,19 @@ class OrderImportService
         }
 
         $issues = [];
+        $isReturn = config("order_import.document_types.{$order->document_type}.return", false);
+        if ($isReturn || array_filter($order->lines, fn (array $line): bool => is_numeric($line['quantity']) && $line['quantity'] < 0) !== []) {
+            $issues[] = $this->warn('This is a return. Quantities with a minus are taken off the sales. Compare them with the scan.');
+        }
+
         foreach ($order->lines as $line) {
             $label = trim("{$line['code']} {$line['name']}");
             $quantity = $line['quantity'];
 
             if (! is_numeric($quantity) || (float) $quantity != (int) $quantity || (int) $quantity === 0) {
                 $issues[] = $this->block("The quantity for {$label} must be a whole number other than 0.");
-            } elseif ($quantity < 0) {
-                $issues[] = $this->warn("{$label} is a return. To link it to its original order, use the Data Entry page instead.");
+            } elseif ($isReturn && $quantity > 0) {
+                $issues[] = $this->block("The quantity for {$label} must have a minus, because this is a return note.");
             }
 
             $product = $this->product($line['code']);

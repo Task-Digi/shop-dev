@@ -297,6 +297,49 @@ class OrderImportTest extends TestCase
         $this->artisan('orders:import')->expectsOutputToContain('already handled')->assertSuccessful();
     }
 
+    public function test_return_note_is_always_saved_as_minus_after_review(): void
+    {
+        config(['order_import.auto_save' => true]);
+        $this->existingCustomers();
+        // One line read without its minus, one with it, and one without a quantity.
+        $this->receive([$this->document(['document_type' => 'mpp_return_note', 'lines' => [
+            $this->line('264971', 'LADY 03 SUPREME FINISH A', 2),
+            $this->line('286672', 'JOTUN PRIMA WALL 05 A', -1),
+            $this->line('476754', 'ARDEX A828 VEGGSPARKEL', null),
+        ]])]);
+
+        $this->assertIssue('This is a return');
+        $this->assertIssue('-1 is filled in');
+        $order = OrderImportOrder::sole();
+        $this->assertSame(['MalProff MPP', 'Invoice'], [$order->type, $order->payment]);
+        $this->assertSame(0, SaleData::count());
+
+        $this->service()->import($order, true);
+        $this->assertEquals(['264971' => -2, '286672' => -1, '476754' => -1], SaleData::pluck('count', 'product_id')->all());
+        $this->assertEquals(-4, SalesList::sum('count'));
+    }
+
+    public function test_order_goes_to_review_when_lines_may_be_miscounted(): void
+    {
+        $this->existingCustomers();
+        $tape = $this->line('457614', 'MASK.TAPE GUL 4334 PROFF', 1);
+        $this->receive([$this->document(['lines' => [$tape, $tape, $tape]])]);
+
+        $this->assertIssue('Product 457614 was read on 3 separate lines');
+        $this->assertSame('review', OrderImportOrder::sole()->status);
+    }
+
+    public function test_return_note_changed_to_plus_is_blocked(): void
+    {
+        $this->existingCustomers();
+        $this->receive([$this->document(['document_type' => 'mpp_return_note'])]);
+        $order = OrderImportOrder::sole();
+        $order->update(['lines' => [['code' => '264971', 'name' => 'LADY 03 SUPREME FINISH A', 'quantity' => 1]]]);
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->service()->import($order, true);
+    }
+
     public function test_encoded_attachment_names_are_decoded(): void
     {
         $this->assertSame('Scan Fargerike MAJORSTUEN.pdf', OrderMailbox::decodeName('=?UTF-8?b?U2NhbiBGYXJnZXJpa2UgTUFKT1JTVFVFTi5wZGY=?='));
@@ -409,8 +452,7 @@ class OrderImportTest extends TestCase
             'customer_name' => 'Example Bygg AS',
             'store_reference' => 'MPP 515 Fargeri',
             'lines' => [
-                $this->line('264971', 'LADY 03 SUPREME FINISH A', 1),
-                $this->line('264971', 'LADY 03 SUPREME FINISH A', 1),
+                $this->line('264971', 'LADY 03 SUPREME FINISH A', 2),
                 $this->line('286672', 'JOTUN PRIMA WALL 05 A', 1),
                 $this->line('264971', 'LADY 03 SUPREME FINISH A', 1),
             ],
